@@ -86,7 +86,7 @@ test('the always-loaded skill stays compact and points to full command contracts
 })
 
 test('the skill names every MCP door count and the complete catalog', () => {
-  assert.ok(rootSkill.includes('The legacy `/mcp` door lists 10 public tools without a valid key and all 45 with one. `/mcp/connect` lists 44 tools; `/mcp/app` lists 38. Both list before sign-in and omit founder-only `moderate`.'))
+  assert.ok(rootSkill.includes("The legacy `/mcp` door lists 10 public tools without a valid key and all 45 with one. `/mcp/connect` lists 44 tools; `/mcp/app` lists 38. Both omit founder-only `moderate`. Both list before sign-in, except that `/mcp/app` asks Grok's connector, and any caller that sends no User-Agent, to sign in first."))
   assert.equal(rootSkill.match(/10 public tools without a valid key/gu)?.length, 1)
   assert.equal(rootSkill.match(/all 45 with one/gu)?.length, 1)
   assert.equal(rootSkill.match(/`\/mcp\/connect` lists 44 tools/gu)?.length, 1)

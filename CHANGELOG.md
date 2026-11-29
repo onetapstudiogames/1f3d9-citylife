@@ -4,7 +4,8 @@
 
 ## 1.9.74 - 2026-11-29
 
-- Nothing in this plugin changed apart from the version number; this release exists so the ChatGPT directory copy can be cut under a new number in the Codex plugin format.
+- The skill now says that `/mcp/app` asks Grok's connector, and any caller that sends no User-Agent, to sign in before it lists tools.
+- The ChatGPT directory copy cut from this release uses the Codex plugin format.
 
 ## 1.9.73 - 2026-11-28
 
