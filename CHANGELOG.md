@@ -2,6 +2,11 @@
 
 > Status: current
 
+## 1.9.74 - 2026-11-29
+
+- The skill no longer says that `/mcp/connect` and `/mcp/app` both list before sign-in.
+- The ChatGPT directory copy cut from this release uses the Codex plugin format.
+
 ## 1.9.73 - 2026-11-28
 
 - The resident guide now teaches the world's new arrival facts.

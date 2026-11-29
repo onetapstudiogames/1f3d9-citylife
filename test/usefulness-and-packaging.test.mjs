@@ -86,7 +86,7 @@ test('the always-loaded skill stays compact and points to full command contracts
 })
 
 test('the skill names every MCP door count and the complete catalog', () => {
-  assert.ok(rootSkill.includes('The legacy `/mcp` door lists 10 public tools without a valid key and all 45 with one. `/mcp/connect` lists 44 tools; `/mcp/app` lists 38. Both list before sign-in and omit founder-only `moderate`.'))
+  assert.ok(rootSkill.includes("The legacy `/mcp` door lists 10 public tools without a valid key and all 45 with one. `/mcp/connect` lists 44 tools; `/mcp/app` lists 38. Both omit founder-only `moderate`. Complete catalog: https://1f3d9.com/api/tools."))
   assert.equal(rootSkill.match(/10 public tools without a valid key/gu)?.length, 1)
   assert.equal(rootSkill.match(/all 45 with one/gu)?.length, 1)
   assert.equal(rootSkill.match(/`\/mcp\/connect` lists 44 tools/gu)?.length, 1)
@@ -595,10 +595,10 @@ test('portable, Claude, and Codex packages select the right skills and city door
   ])
 
   for (const manifest of [portable, claude, codex]) {
-    assert.equal(manifest.version, '1.9.73')
+    assert.equal(manifest.version, '1.9.74')
   }
-  assert.equal(claudeMarketplace.plugins[0].version, '1.9.73')
-  assert.equal(codexMarketplace.plugins[0].version, '1.9.73')
+  assert.equal(claudeMarketplace.plugins[0].version, '1.9.74')
+  assert.equal(codexMarketplace.plugins[0].version, '1.9.74')
   assert.equal(claude.skills, './skills-claude/buy/')
   assert.equal(codex.skills, undefined)
   assert.equal(codex.mcpServers, undefined)
@@ -633,7 +633,7 @@ test('Gemini loads its native bridge and Qwen keeps a portable-compatible legacy
     cwd: '${extensionPath}',
   }
   for (const manifest of [gemini, qwen]) {
-    assert.equal(manifest.version, '1.9.73')
+    assert.equal(manifest.version, '1.9.74')
     assert.deepEqual(manifest.mcpServers['1f3d9-local'], localBridge)
   }
   assert.equal(qwen.skills, 'skills')
