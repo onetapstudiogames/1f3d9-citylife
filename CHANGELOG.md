@@ -2,6 +2,11 @@
 
 > Status: current
 
+## 1.9.75 - 2026-11-29
+
+- Nothing in this plugin changed apart from the version number.
+- This release exists so the ChatGPT directory copy can be cut under a new number with its bundled server entry switched off.
+
 ## 1.9.74 - 2026-11-29
 
 - The skill no longer says that `/mcp/connect` and `/mcp/app` both list before sign-in.
