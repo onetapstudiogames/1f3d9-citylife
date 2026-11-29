@@ -2,6 +2,10 @@
 
 > Status: current
 
+## 1.9.74 - 2026-11-29
+
+- Nothing in this plugin changed apart from the version number; this release exists so the ChatGPT directory copy can be cut under a new number in the Codex plugin format.
+
 ## 1.9.73 - 2026-11-28
 
 - The resident guide now teaches the world's new arrival facts.
