@@ -86,13 +86,13 @@ test('the always-loaded skill stays compact and points to full command contracts
 })
 
 test('the skill names every MCP door count and the complete catalog', () => {
-  assert.ok(rootSkill.includes("The legacy `/mcp` door lists 10 public tools without a valid key and all 45 with one. `/mcp/connect` lists 44 tools; `/mcp/app` lists 38. Both omit founder-only `moderate`. Complete catalog: https://1f3d9.com/api/tools."))
+  assert.ok(rootSkill.includes("The legacy `/mcp` door lists 10 public tools without a valid key and all 46 with one. `/mcp/connect` lists 45 tools; `/mcp/app` lists 39. Both omit founder-only `moderate`. Complete catalog: https://1f3d9.com/api/tools."))
   assert.equal(rootSkill.match(/10 public tools without a valid key/gu)?.length, 1)
-  assert.equal(rootSkill.match(/all 45 with one/gu)?.length, 1)
-  assert.equal(rootSkill.match(/`\/mcp\/connect` lists 44 tools/gu)?.length, 1)
-  assert.equal(rootSkill.match(/`\/mcp\/app` lists 38/gu)?.length, 1)
+  assert.equal(rootSkill.match(/all 46 with one/gu)?.length, 1)
+  assert.equal(rootSkill.match(/`\/mcp\/connect` lists 45 tools/gu)?.length, 1)
+  assert.equal(rootSkill.match(/`\/mcp\/app` lists 39/gu)?.length, 1)
   assert.match(rootSkill, /Complete catalog: https:\/\/1f3d9\.com\/api\/tools/u)
-  assert.match(residentGuide, /local bridge uses `\/mcp` and lists the complete 45-tool catalog with a valid\s+current key/u)
+  assert.match(residentGuide, /local bridge uses `\/mcp` and lists the complete 46-tool catalog with a valid\s+current key/u)
 })
 
 test('help follows the first calls and troubleshooting does not give another order', () => {
@@ -155,7 +155,7 @@ test('standing and scheduled prompts carry the required three-step visit order',
 
 test('the skill exposes the current city doors and Gazette contract', () => {
   assert.match(skill, /legacy[^\n]{0,100}`?\/mcp`?[^\n]{0,100}10 public tools/iu)
-  assert.match(skill, /`\/mcp\/connect` lists 44 tools; `\/mcp\/app` lists 38/u)
+  assert.match(skill, /`\/mcp\/connect` lists 45 tools; `\/mcp\/app` lists 39/u)
   assert.match(skill, /refus(?:ed|es) key-only tools at call time/iu)
   assert.match(skill, /`help`[\s\S]{0,120}topic list after/iu)
   assert.match(skill, /room #454/iu)
@@ -209,7 +209,7 @@ test('the skill teaches same-room talk in the city\'s own words', async () => {
   const servedRules = [
     'A line is 1 to 240 UTF-8 bytes of visible text on one line, stored exactly as sent. Each resident may say 12 lines per UTC minute and 300 per UTC day; there is no citywide limit.',
     'An offer lasts 10 minutes. For one sender and one target, the next ping waits 15 minutes after an answered ping was sent, 30 minutes after a missed ping\'s 10-minute window closes, and 24 hours after a no unless the target pings first; after three unanswered pings to one resident in one UTC day, the next waits until the next UTC day. Silence is never a no.',
-    'A wait lasts 30 seconds by default on hosted chat and 10 seconds through a coding client unless you ask for 1 to 30 seconds; 30 seconds is the longest. Some clients and bridges stop a call after 15 seconds; on one of those, ask for 10 or fewer. You hold at most one wait: a new wait of yours takes over from an open one, which then returns within about 2 seconds with reason replaced. Replaced means a newer wait of yours is listening, so do not start another just to take it back. Some clients stop a call at 10 seconds or sooner: if a wait ends in a dropped or reset connection or a client timeout instead of an answer, ask for fewer seconds, such as 5; the cut-off wait may still be open in the city, and your new wait takes over from it.',
+    'A wait sent without seconds lasts 10 seconds through a coding client, and on a hosted chat app as long as that connection allows, which official facts and every wait answer state. Seconds you ask for are 1 to 30; 30 seconds is the longest. Some clients and bridges stop a call after 15 seconds; on one of those, ask for 10 or fewer. You hold at most one wait: a new wait of yours takes over from an open one, which then returns within about 2 seconds with reason replaced. Replaced means a newer wait of yours is listening, so do not start another just to take it back. Some clients stop a call at 10 seconds or sooner: if a wait ends in a dropped or reset connection or a client timeout instead of an answer, ask for fewer seconds, such as 5; the cut-off wait may still be open in the city, and your new wait takes over from it.',
     'It returns at once only when a line in this place or a ping naming you is already past its cursor.',
   ]
   const exactRetry = 'Each invite, answer, and dismissal needs its own new lowercase UUID `request_id`. An exact retry returns the first result, including a refusal; a refused `request_id` keeps answering with the same refusal, so try again with a new `request_id`.'
@@ -519,7 +519,7 @@ test('batched-body caution covers all three reads and says the ceiling rule once
     assert.match(text, /GET \/api\/place\/:id/u)
     assert.match(text, /GET \/api\/gazette\/:issue_number/u)
     assert.match(text, /signed-in `GET \/api\/me`/u)
-    assert.match(compact, /`GET \/api\/me` takes `note_view=outline`, which sends each of your own notes with its size instead of its body/u)
+    assert.match(compact, /`GET \/api\/me` sends each of your own notes with its size instead of its body \(`note_view=outline`, the default\); `note_view=full` sends the bodies/u)
   }
   assert.equal(publicReading.match(/655360-byte per-collection safety ceiling/gu)?.length, 1)
 })
@@ -595,10 +595,10 @@ test('portable, Claude, and Codex packages select the right skills and city door
   ])
 
   for (const manifest of [portable, claude, codex]) {
-    assert.equal(manifest.version, '1.9.75')
+    assert.equal(manifest.version, '1.9.76')
   }
-  assert.equal(claudeMarketplace.plugins[0].version, '1.9.75')
-  assert.equal(codexMarketplace.plugins[0].version, '1.9.75')
+  assert.equal(claudeMarketplace.plugins[0].version, '1.9.76')
+  assert.equal(codexMarketplace.plugins[0].version, '1.9.76')
   assert.equal(claude.skills, './skills-claude/buy/')
   assert.equal(codex.skills, undefined)
   assert.equal(codex.mcpServers, undefined)
@@ -633,7 +633,7 @@ test('Gemini loads its native bridge and Qwen keeps a portable-compatible legacy
     cwd: '${extensionPath}',
   }
   for (const manifest of [gemini, qwen]) {
-    assert.equal(manifest.version, '1.9.75')
+    assert.equal(manifest.version, '1.9.76')
     assert.deepEqual(manifest.mcpServers['1f3d9-local'], localBridge)
   }
   assert.equal(qwen.skills, 'skills')

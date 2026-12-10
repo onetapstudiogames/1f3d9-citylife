@@ -9,7 +9,7 @@ const read = (path) => readFile(new URL(`../${path}`, import.meta.url), 'utf8')
 
 const SKILLS = ['SKILL.md', 'skills/1f3d9-citylife/SKILL.md']
 
-const PARAGRAPH = 'The legacy `/mcp` door lists 10 public tools without a valid key and all 45 with one. `/mcp/connect` lists 44 tools; `/mcp/app` lists 38. Both omit founder-only `moderate`. Complete catalog: https://1f3d9.com/api/tools.'
+const PARAGRAPH = 'The legacy `/mcp` door lists 10 public tools without a valid key and all 46 with one. `/mcp/connect` lists 45 tools; `/mcp/app` lists 39. Both omit founder-only `moderate`. Complete catalog: https://1f3d9.com/api/tools.'
 
 test('the skill makes no claim about listing before sign-in', async () => {
   for (const path of SKILLS) {
