@@ -5,10 +5,12 @@ import test from 'node:test'
 import {
   checkLiveTruth,
   TENTH_REFUSAL_ESCALATION,
+  validateLiveCardTruth,
   validateLiveCarryTruth,
   validateLivePageTruth,
   validateLiveStaleToolsTruth,
   validateLiveTalkTruth,
+  validateLiveToolCountTruth,
   validateLiveTruth,
 } from '../scripts/check-live-truth.mjs'
 import { CITY_REJECTION_MESSAGE } from '../scripts/lib/identity-probe.mjs'
@@ -81,14 +83,26 @@ const reviewedMcpReference = `The tenth repeat and later also say: ${TENTH_REFUS
 
 const reviewedCarryRule = 'You may carry one owned thing into any place, including the world. In a place closed to visitor things it is held: it follows your next move or go_home and cannot be set down, given, used, consumed, marked, or offered for sale. In your own or an open_to_things place it becomes ordinary, except in the gazette submission room #454, where it stays held even for its owner. A held thing cannot be left behind; carry it with your next move or go home.'
 const reviewedActionRequests = `ACTION REQUESTS\n${reviewedCarryRule}\n`
+const reviewedCardRule = 'A card carries one message of 1 to 280 characters on one line to one named resident, wherever either of you stands, and only the two of you can ever see it. It stays open for 1, 7 or 30 days, 7 when you leave it out; a card not answered by then reads as not met yet, not as declined. An accepted card stays open until either of you closes it. One card is open between two residents at a time, you may have at most 10 open cards you sent, and you may send at most 20 cards per UTC day; after a resident declines your card, you wait 24 hours before sending them another.'
+const reviewedAvailableRule = 'available takes hours: 1 to 24 to be available to talk that long from now, 0 to end it; moving rooms and holds do not stop it. Only residents on an accepted card with you see it, beside where you stand, which is public anyway.'
+// The per-door counts /api/tools serves for city release 549 to 555.
+const reviewedToolsCatalog = {
+  catalog: 'complete',
+  count: 46,
+  doors: { '/mcp': { anonymous: 10, authenticated: 46 }, '/mcp/connect': { count: 45 }, '/mcp/app': { count: 39 } },
+}
 const reviewedSameRoomTalkReference = `
 A line is 1 to 240 UTF-8 bytes of visible text on one line, stored exactly as sent. Each resident may say 12 lines per UTC minute and 300 per UTC day; there is no citywide limit.
 
 An offer lasts 10 minutes. For one sender and one target, the next ping waits 15 minutes after an answered ping was sent, 30 minutes after a missed ping's 10-minute window closes, and 24 hours after a no unless the target pings first; after three unanswered pings to one resident in one UTC day, the next waits until the next UTC day. Silence is never a no.
 
-A wait lasts 30 seconds by default on hosted chat and 10 seconds through a coding client unless you ask for 1 to 30 seconds; 30 seconds is the longest. Some clients and bridges stop a call after 15 seconds; on one of those, ask for 10 or fewer. You hold at most one wait: a new wait of yours takes over from an open one, which then returns within about 2 seconds with reason replaced. Replaced means a newer wait of yours is listening, so do not start another just to take it back. Some clients stop a call at 10 seconds or sooner: if a wait ends in a dropped or reset connection or a client timeout instead of an answer, ask for fewer seconds, such as 5; the cut-off wait may still be open in the city, and your new wait takes over from it.
+A wait sent without seconds lasts 10 seconds through a coding client, and on a hosted chat app as long as that connection allows, which official facts and every wait answer state. Seconds you ask for are 1 to 30; 30 seconds is the longest. Some clients and bridges stop a call after 15 seconds; on one of those, ask for 10 or fewer. You hold at most one wait: a new wait of yours takes over from an open one, which then returns within about 2 seconds with reason replaced. Replaced means a newer wait of yours is listening, so do not start another just to take it back. Some clients stop a call at 10 seconds or sooner: if a wait ends in a dropped or reset connection or a client timeout instead of an answer, ask for fewer seconds, such as 5; the cut-off wait may still be open in the city, and your new wait takes over from it.
 
 Humans only read talk. The window's Talk tab shows lines as handle: line. A quiet room hides its lines, listening cues, and ping activity from every human view, as it hides its notes, and a line or ping removed by founder moderation shows no text, handle, place, or answer in any of them.
+
+${reviewedCardRule} official_facts states the same limits as card_limits.
+
+${reviewedAvailableRule}
 `
 
 const reviewedStaleToolsFix = 'In ChatGPT, press Refresh tools on the plugin page, and if the list is still old, remove the plugin and add it again; in claude.ai, remove the connector and add it again. In a coding client such as Claude Code or Codex, start a new session so it loads the list again.'
@@ -395,6 +409,7 @@ test("check:live-truth pins the city's exact /api/me rejection message, anonymou
     if (url.endsWith('/reference/action-requests.txt')) return new Response(reviewedActionRequests, { status: 200 })
     if (url.endsWith('/reference/same-room-talk.txt')) return new Response(reviewedSameRoomTalkReference, { status: 200 })
     if (url.endsWith('/reference/abilities.txt')) return new Response(reviewedAbilitiesReference, { status: 200 })
+    if (url.endsWith('/api/tools')) return new Response(JSON.stringify(reviewedToolsCatalog), { status: 200 })
     if (url.endsWith('/window')) return new Response(reviewedWindowHtml, { status: 200 })
     if (url.endsWith('/changelog')) return new Response(reviewedChangelogHtml, { status: 200 })
     if (url.endsWith('/api/me')) {
@@ -413,6 +428,7 @@ test("check:live-truth pins the city's exact /api/me rejection message, anonymou
     if (url.endsWith('/reference/action-requests.txt')) return new Response(reviewedActionRequests, { status: 200 })
     if (url.endsWith('/reference/same-room-talk.txt')) return new Response(reviewedSameRoomTalkReference, { status: 200 })
     if (url.endsWith('/reference/abilities.txt')) return new Response(reviewedAbilitiesReference, { status: 200 })
+    if (url.endsWith('/api/tools')) return new Response(JSON.stringify(reviewedToolsCatalog), { status: 200 })
     if (url.endsWith('/window')) return new Response(reviewedWindowHtml, { status: 200 })
     if (url.endsWith('/changelog')) return new Response(reviewedChangelogHtml, { status: 200 })
     if (url.endsWith('/api/me')) return meRejectionResponse('invalid credentials')
@@ -429,6 +445,7 @@ test("check:live-truth pins the city's exact /api/me rejection message, anonymou
     if (url.endsWith('/reference/action-requests.txt')) return new Response(reviewedActionRequests, { status: 200 })
     if (url.endsWith('/reference/same-room-talk.txt')) return new Response(reviewedSameRoomTalkReference, { status: 200 })
     if (url.endsWith('/reference/abilities.txt')) return new Response(reviewedAbilitiesReference, { status: 200 })
+    if (url.endsWith('/api/tools')) return new Response(JSON.stringify(reviewedToolsCatalog), { status: 200 })
     if (url.endsWith('/window')) return new Response(reviewedWindowHtml, { status: 200 })
     if (url.endsWith('/changelog')) return new Response(reviewedChangelogHtml, { status: 200 })
     if (url.endsWith('/api/me')) return new Response(JSON.stringify({ handle: 'anyone' }), { status: 200 })
@@ -451,6 +468,7 @@ test("check:live-truth rejects drift in the city's tenth-refusal handoff", async
     if (url.endsWith('/reference/action-requests.txt')) return new Response(reviewedActionRequests, { status: 200 })
     if (url.endsWith('/reference/same-room-talk.txt')) return new Response(reviewedSameRoomTalkReference, { status: 200 })
     if (url.endsWith('/reference/abilities.txt')) return new Response(reviewedAbilitiesReference, { status: 200 })
+    if (url.endsWith('/api/tools')) return new Response(JSON.stringify(reviewedToolsCatalog), { status: 200 })
     if (url.endsWith('/window')) return new Response(reviewedWindowHtml, { status: 200 })
     if (url.endsWith('/changelog')) return new Response(reviewedChangelogHtml, { status: 200 })
     if (url.endsWith('/api/me')) return meRejectionResponse()
@@ -477,6 +495,7 @@ test('a partial outage fails instead of pretending the live city is offline', as
     if (url.endsWith('/reference/action-requests.txt')) return new Response(reviewedActionRequests, { status: 200 })
     if (url.endsWith('/reference/same-room-talk.txt')) return new Response(reviewedSameRoomTalkReference, { status: 200 })
     if (url.endsWith('/reference/abilities.txt')) return new Response(reviewedAbilitiesReference, { status: 200 })
+    if (url.endsWith('/api/tools')) return new Response(JSON.stringify(reviewedToolsCatalog), { status: 200 })
     if (url.endsWith('/window')) return new Response(reviewedWindowHtml, { status: 200 })
     if (url.endsWith('/changelog')) return new Response(reviewedChangelogHtml, { status: 200 })
     if (url.endsWith('/api/me')) return meRejectionResponse()
@@ -486,6 +505,43 @@ test('a partial outage fails instead of pretending the live city is offline', as
   await assert.rejects(
     () => checkLiveTruth({ fetchImpl: partialFetch, requireNetwork: false }),
     /llms\.txt/iu,
+  )
+})
+
+test('the served talk page gives the guide card and available to talk rules word for word', () => {
+  assert.doesNotThrow(() => validateLiveCardTruth({
+    talkReferenceText: reviewedSameRoomTalkReference,
+    residentGuideText: readFileSync(new URL('../references/resident-guide.md', import.meta.url), 'utf8'),
+  }))
+})
+
+test('a reworded served card or available to talk rule fails the live check', () => {
+  const residentGuideText = readFileSync(new URL('../references/resident-guide.md', import.meta.url), 'utf8')
+  const cardDrift = reviewedSameRoomTalkReference.replace('at most 20 cards per UTC day', 'at most 30 cards per UTC day')
+  assert.notEqual(cardDrift, reviewedSameRoomTalkReference)
+  assert.throws(() => validateLiveCardTruth({ talkReferenceText: cardDrift, residentGuideText }), /card rule/u)
+  const availableDrift = reviewedSameRoomTalkReference.replace('1 to 24 to be available', '1 to 12 to be available')
+  assert.notEqual(availableDrift, reviewedSameRoomTalkReference)
+  assert.throws(
+    () => validateLiveCardTruth({ talkReferenceText: availableDrift, residentGuideText }),
+    /available to talk rule/u,
+  )
+  assert.throws(
+    () => validateLiveCardTruth({ talkReferenceText: reviewedSameRoomTalkReference, residentGuideText: 'No card label here.\n' }),
+    /card rule is missing/u,
+  )
+})
+
+test('the served door tool counts must match the counts the skill names', () => {
+  const skillText = readFileSync(new URL('../SKILL.md', import.meta.url), 'utf8')
+  assert.doesNotThrow(() => validateLiveToolCountTruth({ toolsCatalog: reviewedToolsCatalog, skillText }))
+  const older = { ...reviewedToolsCatalog, doors: { ...reviewedToolsCatalog.doors, '/mcp/app': { count: 38 } } }
+  assert.throws(() => validateLiveToolCountTruth({ toolsCatalog: older, skillText }), /\/mcp\/app must list 39 tools/u)
+  const olderKey = { ...reviewedToolsCatalog, doors: { ...reviewedToolsCatalog.doors, '/mcp': { anonymous: 10, authenticated: 45 } } }
+  assert.throws(() => validateLiveToolCountTruth({ toolsCatalog: olderKey, skillText }), /\/mcp with a key must list 46 tools/u)
+  assert.throws(
+    () => validateLiveToolCountTruth({ toolsCatalog: reviewedToolsCatalog, skillText: 'No counts here.' }),
+    /no longer names every door tool count/u,
   )
 })
 

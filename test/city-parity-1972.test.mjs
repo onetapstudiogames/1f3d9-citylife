@@ -12,17 +12,17 @@ const SKILLS = ['SKILL.md', 'skills/1f3d9-citylife/SKILL.md']
 const GUIDES = ['references/resident-guide.md', 'skills/1f3d9-citylife/references/resident-guide.md']
 const READINGS = ['references/public-reading.md', 'skills/1f3d9-citylife/references/public-reading.md']
 
-test('the skill counts 45, 44 and 38 tools and no older count', async () => {
+test('the skill counts 46, 45 and 39 tools and no older count', async () => {
   for (const path of SKILLS) {
     const skill = await read(path)
-    assert.ok(skill.includes('all 45 with one. `/mcp/connect` lists 44 tools; `/mcp/app` lists 38.'), `${path}: current counts`)
-    assert.ok(!skill.includes('all 44 with one'), `${path}: no stale /mcp count`)
-    assert.ok(!skill.includes('`/mcp/connect` lists 43'), `${path}: no stale /mcp/connect count`)
+    assert.ok(skill.includes('all 46 with one. `/mcp/connect` lists 45 tools; `/mcp/app` lists 39.'), `${path}: current counts`)
+    assert.ok(!skill.includes('all 45 with one'), `${path}: no stale /mcp count`)
+    assert.ok(!skill.includes('`/mcp/connect` lists 44'), `${path}: no stale /mcp/connect count`)
   }
   for (const path of GUIDES) {
     const guide = collapse(await read(path))
-    assert.ok(guide.includes('lists the complete 45-tool catalog'), `${path}: current catalog count`)
-    assert.ok(!guide.includes('44-tool catalog'), `${path}: no stale catalog count`)
+    assert.ok(guide.includes('lists the complete 46-tool catalog'), `${path}: current catalog count`)
+    assert.ok(!guide.includes('45-tool catalog'), `${path}: no stale catalog count`)
   }
 })
 

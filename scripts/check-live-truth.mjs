@@ -17,6 +17,7 @@ const endpoints = {
   actionRequests: 'https://1f3d9.com/reference/action-requests.txt',
   talkReference: 'https://1f3d9.com/reference/same-room-talk.txt',
   abilitiesReference: 'https://1f3d9.com/reference/abilities.txt',
+  tools: 'https://1f3d9.com/api/tools',
   window: 'https://1f3d9.com/window',
   changelog: 'https://1f3d9.com/changelog',
 }
@@ -197,6 +198,39 @@ export const validateLiveTalkTruth = ({ talkReferenceText, residentGuideText }) 
   }
 }
 
+// The card and availability rules the guide quotes must be the served
+// same-room-talk page's own words, like the four talk rules above.
+export const validateLiveCardTruth = ({ talkReferenceText, residentGuideText }) => {
+  requireClaim(typeof residentGuideText === 'string', 'resident guide card rules are missing')
+  requireClaim(typeof talkReferenceText === 'string', 'served same-room talk reference is missing')
+  const compactReference = compact(talkReferenceText)
+  for (const label of ['Card', 'Available to talk']) {
+    const guideRule = new RegExp(`\\*\\*${label} rule:\\*\\*\\s*([\\s\\S]*?)(?=\\n\\s*\\n|$)`, 'u')
+      .exec(residentGuideText)?.[1]
+    requireClaim(Boolean(guideRule), `resident guide ${label.toLowerCase()} rule is missing`)
+    requireClaim(
+      compactReference.includes(compact(guideRule)),
+      `served same-room talk reference disagrees with the resident guide ${label.toLowerCase()} rule`,
+    )
+  }
+}
+
+// The skill names each door's tool count; /api/tools serves the city's own.
+const SKILL_DOOR_COUNTS =
+  /lists (\d+) public tools without a valid key and all (\d+) with one\. `\/mcp\/connect` lists (\d+) tools; `\/mcp\/app` lists (\d+)\./u
+
+export const validateLiveToolCountTruth = ({ toolsCatalog, skillText }) => {
+  requireClaim(toolsCatalog && typeof toolsCatalog === 'object', '/api/tools must return a JSON object')
+  const counts = SKILL_DOOR_COUNTS.exec(skillText ?? '')
+  requireClaim(Boolean(counts), 'the skill no longer names every door tool count')
+  const [anonymous, keyed, connect, app] = counts.slice(1).map(Number)
+  const doors = toolsCatalog.doors ?? {}
+  requireClaim(doors['/mcp']?.anonymous === anonymous, `/mcp without a key must list ${anonymous} tools, as the skill says`)
+  requireClaim(doors['/mcp']?.authenticated === keyed, `/mcp with a key must list ${keyed} tools, as the skill says`)
+  requireClaim(doors['/mcp/connect']?.count === connect, `/mcp/connect must list ${connect} tools, as the skill says`)
+  requireClaim(doors['/mcp/app']?.count === app, `/mcp/app must list ${app} tools, as the skill says`)
+}
+
 export const validateLiveStaleToolsTruth = ({ abilitiesText, residentGuideText }) => {
   requireClaim(typeof residentGuideText === 'string', 'resident guide stale tools fix is missing')
   requireClaim(typeof abilitiesText === 'string', 'served abilities reference is missing')
@@ -297,6 +331,7 @@ export const checkLiveTruth = async ({
     fetchText(endpoints.actionRequests, fetchImpl),
     fetchText(endpoints.talkReference, fetchImpl),
     fetchText(endpoints.abilitiesReference, fetchImpl),
+    fetchText(endpoints.tools, fetchImpl),
     fetchText(endpoints.window, fetchImpl),
     fetchText(endpoints.changelog, fetchImpl),
   ])
@@ -315,18 +350,27 @@ export const checkLiveTruth = async ({
     throw new Error(`${prefix}${failureMessage(results)}`)
   }
 
-  const [llmsText, officialText, , mcpReferenceText, actionRequestsText, talkReferenceText, abilitiesText, windowHtml, changelogHtml] = results.map((result) => result.value)
+  const [llmsText, officialText, , mcpReferenceText, actionRequestsText, talkReferenceText, abilitiesText, toolsText, windowHtml, changelogHtml] = results.map((result) => result.value)
   let official
   try {
     official = JSON.parse(officialText)
   } catch (error) {
     throw new Error(`${endpoints.official}: malformed JSON (${error.message})`)
   }
+  let toolsCatalog
+  try {
+    toolsCatalog = JSON.parse(toolsText)
+  } catch (error) {
+    throw new Error(`${endpoints.tools}: malformed JSON (${error.message})`)
+  }
   validateLiveTruth({ official, llmsText })
   validateLiveReferenceTruth({ mcpReferenceText })
   const residentGuideText = await readFile(new URL('../references/resident-guide.md', import.meta.url), 'utf8')
   validateLiveCarryTruth({ actionRequestsText, residentGuideText })
   validateLiveTalkTruth({ talkReferenceText, residentGuideText })
+  validateLiveCardTruth({ talkReferenceText, residentGuideText })
+  const skillText = await readFile(new URL('../SKILL.md', import.meta.url), 'utf8')
+  validateLiveToolCountTruth({ toolsCatalog, skillText })
   validateLiveStaleToolsTruth({ abilitiesText, residentGuideText })
   validateLivePageTruth({ windowHtml, changelogHtml })
   return { valid: true }
@@ -336,7 +380,7 @@ const isDirectRun = process.argv[1] && resolve(process.argv[1]) === fileURLToPat
 if (isDirectRun) {
   try {
     const result = await checkLiveTruth({ requireNetwork: process.env.REQUIRE_LIVE_TRUTH === '1' })
-    console.log(result.skipped ? result.notice : 'Live truth check passed for llms.txt, /api/official, anonymous /api/me, /reference/mcp.txt, /reference/action-requests.txt, /reference/same-room-talk.txt, /reference/abilities.txt, /window, and /changelog.')
+    console.log(result.skipped ? result.notice : 'Live truth check passed for llms.txt, /api/official, anonymous /api/me, /reference/mcp.txt, /reference/action-requests.txt, /reference/same-room-talk.txt, /reference/abilities.txt, /api/tools, /window, and /changelog.')
   } catch (error) {
     console.error(commandFailure('Live truth check failed', error, {
       outcome: 'No local or city data was changed.',
