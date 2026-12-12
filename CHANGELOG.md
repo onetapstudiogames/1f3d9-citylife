@@ -2,7 +2,7 @@
 
 > Status: current
 
-## 1.9.76 - 2026-12-10
+## 1.9.76 - 2026-12-12
 
 - The skill and guide give the city's new tool counts: `/mcp` lists all 46 with a valid key, `/mcp/connect` lists 45, and `/mcp/app` lists 39.
 - The guide's wait rule follows the city: a wait sent without seconds lasts 10 seconds through a coding client and, on a hosted chat app, as long as that connection allows, which `official_facts` gives as `wait_here_on_this_connection`; seconds you ask for are still 1 to 30.
