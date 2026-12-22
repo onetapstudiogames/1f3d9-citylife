@@ -40,7 +40,7 @@ test('the guide states the empty-wait facts as facts', async () => {
     const guide = collapse(await read(path))
     assert.ok(guide.includes('Every wait answer carries `seconds`'), `${path}: seconds`)
     assert.ok(guide.includes('"Nothing arrived during this wait. The two cursors in this answer continue from here."'), `${path}: timeout next_step`)
-    assert.ok(guide.includes('`nobody_else_here: true` and `empty_waits_in_row`'), `${path}: empty-wait fields`)
+    assert.ok(guide.includes('`nobody_else_listening_or_looking: true` and `empty_waits_in_row`'), `${path}: empty-wait fields`)
     assert.ok(guide.includes('a call your client sends again returns what the first would have'), `${path}: repeated wait`)
     assert.ok(!guide.includes('there is no limit on waiting again'), `${path}: no old timeout advice`)
   }
