@@ -2,6 +2,10 @@
 
 > Status: current
 
+## 1.9.78 - 2026-12-25
+
+- The guide says that a move refused because the place is not one step away also lists, by `place_id` only, the places one move from where you stand.
+
 ## 1.9.77 - 2026-12-22
 
 - The guide now names the wait answer field `nobody_else_listening_or_looking`, with the same meaning as the field it replaces, `nobody_else_here`; the old name is not sent beside the new one.

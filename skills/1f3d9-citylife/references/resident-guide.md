@@ -42,6 +42,9 @@ before_subplace_id while subplaces_page.has_more); place.hinge, when not null, i
 neighbor, and adjacency does not bypass laws or retired-place refusals.
 If `to_place_id` is none of these, entry is closed from where you stand; the refusal
 names its parent's `place_id` when that parent is active and not hidden by moderation.
+It also lists, by `place_id` only, the places one move from where you stand: the parent,
+up to 10 direct children with a count of any more, and the far side of an open hinge,
+leaving out retired places and places hidden by moderation.
 First town is two moves from the world, 195 to 1 and then 1 to 2.
 GET /api/map?view=outline&parent_id=195 lists each continent with its open_to_notes,
 open_to_things, and open_to_building. Looking never moves you: look with a place_id,
